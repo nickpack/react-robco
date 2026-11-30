@@ -1,0 +1,77 @@
+// Global theme tokens. Any element carrying `data-robco-phosphor` becomes a
+// themed root; <Screen> sets this for you, but it can equally be placed on
+// <body> to theme an entire site.
+
+// Share Tech Mono is the closest openly licensed match for the in-game
+// terminal typeface (Monofonto), which is used instead when available.
+@font-face {
+    font-family: 'Share Tech Mono';
+    src: url('./fonts/share-tech-mono.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+[data-robco-phosphor] {
+    --robco-fg: #1aff80;
+    // Text is drawn slightly hotter than the phosphor so the glow around it
+    // reads as the phosphor colour, as on a real tube.
+    --robco-text: color-mix(in srgb, var(--robco-fg) 85%, #fff);
+    --robco-bg: color-mix(in srgb, var(--robco-fg) 5%, #020503);
+    --robco-fg-dim: color-mix(in srgb, var(--robco-fg) 65%, var(--robco-bg));
+    --robco-fg-faint: color-mix(in srgb, var(--robco-fg) 22%, transparent);
+    --robco-glow-color: color-mix(in srgb, var(--robco-fg) 60%, transparent);
+    --robco-glow:
+        0 0 1px var(--robco-fg), 0 0 4px var(--robco-glow-color),
+        0 0 12px var(--robco-glow-color),
+        0 0 28px color-mix(in srgb, var(--robco-fg) 30%, transparent);
+    // Secondary text needs a much tighter halo; at full strength the glow is
+    // brighter than the glyphs and the text smears.
+    --robco-glow-dim:
+        0 0 1px color-mix(in srgb, var(--robco-fg-dim) 80%, transparent),
+        0 0 5px color-mix(in srgb, var(--robco-fg) 20%, transparent);
+    --robco-box-glow:
+        0 0 6px var(--robco-glow-color),
+        0 0 20px color-mix(in srgb, var(--robco-fg) 25%, transparent);
+    --robco-line: 2px;
+    --robco-font-family:
+        'Monofonto', 'Share Tech Mono', ui-monospace, monospace;
+    --robco-font-size: clamp(1.125rem, 0.75rem + 1.1vw, 1.75rem);
+    --robco-line-height: 1.3;
+    --robco-letter-spacing: 0.03em;
+
+    color: var(--robco-text);
+    font-family: var(--robco-font-family);
+    font-size: var(--robco-font-size);
+    line-height: var(--robco-line-height);
+    letter-spacing: var(--robco-letter-spacing);
+    accent-color: var(--robco-fg);
+    scrollbar-color: var(--robco-fg-dim) transparent;
+
+    ::selection {
+        background: var(--robco-fg);
+        color: var(--robco-bg);
+        text-shadow: none;
+    }
+
+    a {
+        color: inherit;
+    }
+}
+
+// Phosphor presets approximate the in-game Pip-Boy and terminal colours.
+[data-robco-phosphor='green'] {
+    --robco-fg: #1aff80;
+}
+
+[data-robco-phosphor='amber'] {
+    --robco-fg: #ffb642;
+}
+
+[data-robco-phosphor='white'] {
+    --robco-fg: #c0ffff;
+}
+
+[data-robco-phosphor='blue'] {
+    --robco-fg: #2ecfff;
+}

@@ -1,0 +1,57 @@
+.root {
+    display: grid;
+    grid-template-columns: minmax(6ch, 1fr) auto minmax(6ch, 1fr);
+    grid-template-rows: auto 1fr 1fr auto;
+    grid-template-areas:
+        '. top .'
+        'upperStart figure upperEnd'
+        'lowerStart figure lowerEnd'
+        '. bottom .';
+    gap: 0.5em 2ch;
+    align-items: center;
+    justify-items: center;
+    margin: 0 auto 1em;
+    max-width: 40rem;
+}
+
+.figure {
+    grid-area: figure;
+    line-height: 0;
+}
+
+.slot {
+    width: 100%;
+    max-width: 10ch;
+}
+
+.top {
+    grid-area: top;
+}
+
+.upperStart {
+    grid-area: upperStart;
+    align-self: start;
+    justify-self: end;
+}
+
+.upperEnd {
+    grid-area: upperEnd;
+    align-self: start;
+    justify-self: start;
+}
+
+.lowerStart {
+    grid-area: lowerStart;
+    align-self: end;
+    justify-self: end;
+}
+
+.lowerEnd {
+    grid-area: lowerEnd;
+    align-self: end;
+    justify-self: start;
+}
+
+.bottom {
+    grid-area: bottom;
+}

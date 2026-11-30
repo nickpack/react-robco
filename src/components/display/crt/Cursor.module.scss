@@ -1,0 +1,23 @@
+@use '../../../styles/mixins';
+
+.root {
+    display: inline-block;
+    width: 1ch;
+    height: 1.1em;
+    margin-inline-start: 0.1ch;
+    vertical-align: text-bottom;
+    background: currentColor;
+    box-shadow: 0 0 6px var(--robco-glow-color);
+}
+
+.blink {
+    @include mixins.motion {
+        animation: blink 1s steps(1) infinite;
+    }
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}

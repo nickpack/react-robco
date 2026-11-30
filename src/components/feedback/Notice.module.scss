@@ -1,0 +1,24 @@
+@use '../../styles/mixins';
+
+.root {
+    display: flex;
+    gap: 1ch;
+    margin-bottom: 1em;
+    text-transform: uppercase;
+}
+
+.prefix {
+    flex: none;
+}
+
+.warning {
+    padding: 0.25em 1ch;
+    border: var(--robco-line) dashed var(--robco-fg);
+}
+
+.error {
+    @include mixins.inverted;
+
+    display: inline-flex;
+    padding: 0.1em 1ch;
+}

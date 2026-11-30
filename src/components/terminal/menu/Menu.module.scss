@@ -1,0 +1,52 @@
+@use '../../../styles/mixins';
+
+.root {
+    @include mixins.reset-list;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25em;
+    margin-bottom: 1em;
+}
+
+.item {
+    display: block;
+}
+
+.action {
+    @include mixins.reset-button;
+
+    display: inline-block;
+    padding: 0 0.5ch;
+    text-decoration: none;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible,
+    &:focus {
+        @include mixins.inverted;
+    }
+
+    &[aria-current='page'] {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    &[aria-disabled='true'] {
+        @include mixins.dim;
+        cursor: not-allowed;
+    }
+}
+
+.bracketed .action {
+    &::before {
+        content: '[';
+    }
+
+    &::after {
+        content: ']';
+    }
+}

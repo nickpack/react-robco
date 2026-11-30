@@ -1,0 +1,245 @@
+@use '../../styles/mixins';
+
+// The device keeps its proportions and is scaled to fit the space it is
+// given; everything inside is sized relative to its width.
+.root {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    height: 100%;
+    padding: clamp(0.5rem, 2vmin, 1.5rem);
+    container-type: size;
+}
+
+.fullscreen {
+    position: fixed;
+    inset: 0;
+    height: auto;
+}
+
+.device {
+    position: relative;
+    width: min(100cqw, 100cqh * 1.61);
+    aspect-ratio: 1.61;
+    container-type: inline-size;
+    background: url('../../assets/hardware/wrist-shell.webp') center / 100% 100%
+        no-repeat;
+}
+
+// The half-face scale is part of the artwork. Only the needle moves.
+.gauge {
+    position: absolute;
+    top: 15.1%;
+    left: 11.2%;
+    width: 9.6cqw;
+    aspect-ratio: 1;
+    background: url('../../assets/hardware/radiation-gauge.webp') center /
+        contain no-repeat;
+}
+
+.needle {
+    position: absolute;
+    z-index: 1;
+    bottom: 50%;
+    left: 50%;
+    width: 0.24cqw;
+    height: 24%;
+    margin-bottom: 5%;
+    border-radius: 0.2cqw 0.2cqw 0 0;
+    background: #17170f;
+    // The printed scale is even up to 8, then stretches to 10 across the red
+    // band, so the sweep is calibrated in two parts to the dial artwork.
+    transform: translateX(-50%)
+        rotate(
+            calc(
+                177deg - min(var(--robco-gauge), 0.8) *
+                    148.75deg - max(var(--robco-gauge) - 0.8, 0) * 275deg
+            )
+        );
+    transform-origin: center calc(100% + 0.48cqw);
+    @include mixins.motion {
+        transition: transform 0.6s ease-out;
+    }
+}
+
+// A badge beneath the gauge. Artwork, such as an emblem image, is shown as
+// it is, with a shadow cast onto the casing.
+.nameplate {
+    position: absolute;
+    top: 32%;
+    left: 8%;
+    display: block;
+    width: 16%;
+    filter: drop-shadow(0 0.18cqw 0.15cqw rgb(0 0 0 / 75%));
+
+    > img,
+    > svg {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+}
+
+// Text is set on an embossed plate, with raised italic lettering.
+.engraved {
+    left: 7%;
+    box-sizing: border-box;
+    width: 18%;
+    min-height: 3.4cqw;
+    padding: 0.5cqw 0.8cqw;
+    border-radius: 0.4cqw;
+    background: linear-gradient(180deg, #262a1f, #353b2c);
+    box-shadow:
+        inset 0 0.25cqw 0.4cqw rgb(0 0 0 / 50%),
+        0 0.1cqw 0 rgb(255 255 240 / 7%);
+    filter: none;
+    color: #a3a78f;
+    font-family: 'Arial Black', Arial, Helvetica, sans-serif;
+    font-size: 2cqw;
+    font-style: italic;
+    font-weight: 900;
+    line-height: 2.4cqw;
+    text-align: center;
+    text-shadow:
+        0 0.1cqw 0 rgb(0 0 0 / 70%),
+        0 -0.05cqw 0 rgb(255 255 240 / 20%);
+    user-select: none;
+}
+
+// A knurled rotary knob; turning it switches the screen on and off.
+.knob {
+    @include mixins.reset-button;
+
+    position: absolute;
+    top: 72.4%;
+    left: 10.4%;
+    width: 14cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: url('../../assets/hardware/power-dial.webp') center / 100% 100%
+        no-repeat;
+    filter: drop-shadow(0 0.4cqw 0.35cqw rgb(0 0 0 / 45%));
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 49.5%;
+        width: 57%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: url('../../assets/hardware/power-knob.webp') center /
+            contain no-repeat;
+        filter: drop-shadow(0 0.2cqw 0.25cqw rgb(0 0 0 / 68%));
+        transform: translate(-50%, -54%) rotate(55deg);
+        transform-origin: 50% 54%;
+
+        @include mixins.motion {
+            transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+        }
+    }
+
+    &[aria-pressed='false']::before {
+        transform: translate(-50%, -54%) rotate(138deg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--robco-fg, #1aff80);
+        outline-offset: 1.2cqw;
+    }
+}
+
+// The aperture in the chassis artwork frames the live display.
+.bezel {
+    position: absolute;
+    inset: 15.8% 13.2% 25.6% 32.6%;
+}
+
+// Sizes the screen's glass, padding and text to the device.
+.screen {
+    height: 100%;
+
+    --robco-glass-radius: 10% / 14%;
+    --robco-screen-padding: 2.6cqw 3.2cqw;
+
+    &[data-robco-phosphor] {
+        --robco-font-size: 1.65cqw;
+    }
+}
+
+// Live selectors sit within the control plate in the chassis artwork.
+.buttons {
+    position: absolute;
+    inset: 81.5% 31% 8.7% 41%;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 0.5cqw;
+}
+
+.button {
+    @include mixins.reset-button;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35cqw;
+
+    &:focus-visible {
+        outline: 2px solid #ffae2e;
+        outline-offset: 0.5cqw;
+    }
+}
+
+// Stencilled paint on the panel.
+.buttonLabel {
+    color: #c5b77b;
+    font-family: var(--robco-font-family, monospace);
+    font-size: 1.3cqw;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0.1cqw 0 rgb(0 0 0 / 60%);
+    text-transform: uppercase;
+}
+
+// The lens lights from within while the retaining ring stays metallic.
+.lamp {
+    position: relative;
+    width: 4.25cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: url('../../assets/hardware/selector-lamp.webp') center / contain
+        no-repeat;
+    box-shadow: 0 0.23cqw 0.42cqw rgb(0 0 0 / 65%);
+
+    &::before,
+    &::after {
+        position: absolute;
+        inset: 17%;
+        border-radius: 50%;
+        content: '';
+        opacity: 0;
+
+        @include mixins.motion {
+            transition: opacity 0.2s ease-out;
+        }
+    }
+
+    &::before {
+        box-shadow: 0 0 0.95cqw 0.3cqw rgb(255 119 14 / 52%);
+    }
+
+    &::after {
+        background: inherit;
+        background-size: 151.5%;
+        filter: brightness(2.35) saturate(1.2);
+    }
+
+    .device:not(.unpowered) .button[aria-pressed='true'] > & {
+        &::before,
+        &::after {
+            opacity: 1;
+        }
+    }
+}

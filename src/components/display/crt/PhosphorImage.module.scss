@@ -1,0 +1,39 @@
+.root {
+    display: inline-block;
+    position: relative;
+    max-width: 100%;
+    line-height: 0;
+    vertical-align: top;
+    filter: drop-shadow(0 0 3px var(--robco-glow-color));
+}
+
+.framed {
+    padding: 0.5rem;
+    border: var(--robco-line) solid var(--robco-fg);
+    box-shadow: var(--robco-box-glow);
+}
+
+// The filter definitions take up no space.
+.defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.flood {
+    flood-color: var(--robco-text);
+}
+
+.image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+// Kept as hooks for consumers; the per-mode work happens in the SVG filter.
+.photo,
+.lineart,
+.silhouette {
+    image-rendering: auto;
+}

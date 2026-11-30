@@ -1,0 +1,32 @@
+@use '../../../styles/mixins';
+
+.root {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    margin: 0 0 1em;
+}
+
+.tile {
+    display: flex;
+    align-items: baseline;
+    gap: 1ch;
+    min-width: 7ch;
+    padding: 0.15em 1ch;
+    background: var(--robco-fg-faint);
+}
+
+.label {
+    @include mixins.dim;
+
+    margin: 0;
+    font-size: 0.8em;
+    text-transform: uppercase;
+}
+
+.value {
+    flex: 1;
+    margin: 0;
+    text-align: end;
+}

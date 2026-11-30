@@ -1,0 +1,30 @@
+.root {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    text-transform: uppercase;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    padding: 0.2em 1ch;
+    background: var(--robco-fg-faint);
+}
+
+.grow {
+    flex: 1;
+}
+
+.start {
+    justify-content: flex-start;
+}
+
+.center {
+    justify-content: center;
+}
+
+.end {
+    justify-content: flex-end;
+}

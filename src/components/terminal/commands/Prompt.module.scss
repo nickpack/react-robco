@@ -1,0 +1,66 @@
+@use '../../../styles/mixins';
+
+.root {
+    display: flex;
+    gap: 1ch;
+    align-items: baseline;
+    margin: 0;
+}
+
+.prefix {
+    flex: none;
+}
+
+.field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    text-shadow: none;
+    outline: none;
+
+    &::selection {
+        background: var(--robco-fg-faint);
+        color: transparent;
+    }
+}
+
+.mirror {
+    display: block;
+    min-height: calc(var(--robco-line-height) * 1em);
+    white-space: pre-wrap;
+    word-break: break-all;
+    pointer-events: none;
+}
+
+.cursor {
+    @include mixins.inverted;
+
+    @include mixins.motion {
+        animation: blink 1s steps(1) infinite;
+    }
+}
+
+.disabled {
+    @include mixins.dim;
+}
+
+@keyframes blink {
+    50% {
+        background: transparent;
+        color: inherit;
+    }
+}

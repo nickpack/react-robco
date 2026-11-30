@@ -1,0 +1,30 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: package.json
+                  cache: npm
+
+            - run: npm ci
+            - run: npx prettier --check .
+            - run: npm run lint
+            - run: npm run typecheck
+            - run: npm run knip
+            - run: npm run coverage
+            - run: npm run build
+            # Fails on warnings, so broken doc links are caught before deploy.
+            - run: npm run docs

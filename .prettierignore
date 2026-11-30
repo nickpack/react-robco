@@ -1,0 +1,4 @@
+# npm writes the lockfile itself.
+package-lock.json
+# Hand-formatted: Prettier would reorder the imports in its examples.
+README.md

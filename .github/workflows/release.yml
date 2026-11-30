@@ -1,0 +1,61 @@
+name: Release
+
+# Publishes to npm when a GitHub release is published. Authenticates with npm
+# trusted publishing, so no token is stored and provenance is attached.
+on:
+    release:
+        types: [published]
+
+permissions:
+    contents: read
+    id-token: write
+
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        environment: npm
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: package.json
+                  cache: npm
+                  registry-url: https://registry.npmjs.org
+
+            # Trusted publishing needs npm 11.5.1 or later.
+            - run: npm install --global npm@11
+
+            # The tag must name the version being published, e.g. v0.1.0.
+            - name: Check the tag matches package.json
+              env:
+                  TAG: ${{ github.event.release.tag_name }}
+              run: |
+                  version="$(node -p "require('./package.json').version")"
+                  if [ "$TAG" != "v$version" ]; then
+                      echo "::error::Release tag $TAG does not match package.json version $version"
+                      exit 1
+                  fi
+
+            - run: npm ci
+            - run: npx prettier --check .
+            - run: npm run typecheck
+            - run: npm run knip
+            - run: npm run coverage
+
+            # prepublishOnly lints, tests and builds. Pre-releases such as
+            # 0.2.0-beta.1 go to the next tag so they are not installed by
+            # default.
+            - name: Publish
+              env:
+                  PRERELEASE: ${{ github.event.release.prerelease }}
+              run: |
+                  if [ "$PRERELEASE" = "true" ]; then
+                      npm publish --tag next
+                  else
+                      npm publish
+                  fi

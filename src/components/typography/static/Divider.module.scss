@@ -1,0 +1,16 @@
+.root {
+    margin: 1em 0;
+    height: 0;
+    border: 0;
+    border-top: var(--robco-line) solid var(--robco-fg);
+    box-shadow: 0 0 6px var(--robco-glow-color);
+}
+
+.dashed {
+    border-top-style: dashed;
+}
+
+.double {
+    border-top-style: double;
+    border-top-width: calc(var(--robco-line) * 3);
+}

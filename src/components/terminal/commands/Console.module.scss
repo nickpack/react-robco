@@ -1,0 +1,31 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    cursor: text;
+}
+
+.welcome {
+    margin-bottom: 1em;
+}
+
+.log {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+}
+
+.entry {
+    display: flex;
+    flex-direction: column;
+}
+
+.echo {
+    white-space: pre-wrap;
+}
+
+.output {
+    margin: 0.25em 0 0.75em;
+    white-space: pre-wrap;
+    text-transform: uppercase;
+}

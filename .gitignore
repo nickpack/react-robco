@@ -1,2 +1,20 @@
-node_modules
-dist
+# dependencies
+/node_modules
+
+# build output
+/dist
+/playground-dist
+
+# testing
+/coverage
+
+# docs
+/docs
+/site
+
+# misc
+.DS_Store
+.idea
+*.local
+
+npm-debug.log*

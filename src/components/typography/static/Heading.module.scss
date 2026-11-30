@@ -1,0 +1,36 @@
+@use '../../../styles/mixins';
+
+.root {
+    margin: 0 0 1em;
+    font-weight: normal;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.level1 {
+    font-size: 2em;
+}
+
+.level2 {
+    font-size: 1.5em;
+}
+
+.level3,
+.level4,
+.level5,
+.level6 {
+    font-size: 1em;
+}
+
+.underline {
+    padding-bottom: 0.25em;
+    border-bottom: var(--robco-line) solid currentColor;
+}
+
+.inverted {
+    @include mixins.inverted;
+
+    display: inline-block;
+    padding: 0 0.5ch;
+}

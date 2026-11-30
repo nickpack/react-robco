@@ -1,0 +1,46 @@
+// Shared building blocks for component stylesheets. All colours come from the
+// theme tokens declared in index.scss so that every component follows the
+// active phosphor.
+
+@mixin inverted {
+    background: var(--robco-fg);
+    color: var(--robco-bg);
+    text-shadow: none;
+    box-shadow: var(--robco-box-glow);
+}
+
+@mixin dim {
+    color: var(--robco-fg-dim);
+    text-shadow: var(--robco-glow-dim);
+}
+
+@mixin focus-outline {
+    outline: 1px dashed var(--robco-fg);
+    outline-offset: 2px;
+}
+
+@mixin reset-button {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+@mixin reset-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@mixin motion {
+    @media (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}

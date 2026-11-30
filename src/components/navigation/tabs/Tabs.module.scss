@@ -1,0 +1,99 @@
+@use '../../../styles/mixins';
+
+.root {
+    display: flex;
+    flex-direction: column;
+}
+
+.nav {
+    display: block;
+}
+
+.list {
+    @include mixins.reset-list;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    text-transform: uppercase;
+}
+
+.navItem {
+    display: flex;
+}
+
+.tab {
+    @include mixins.reset-button;
+
+    display: inline-block;
+    text-decoration: none;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
+}
+
+// The primary row draws a continuous rule along the bottom which rises up
+// and over the active tab, as on the Pip-Boy's top-level header.
+.primary {
+    margin-bottom: 1em;
+
+    &::before,
+    &::after {
+        content: '';
+        border-bottom: var(--robco-line) solid var(--robco-fg);
+    }
+
+    &::before {
+        width: 1ch;
+    }
+
+    &::after {
+        flex: 1;
+    }
+
+    // Inactive tabs only draw the bottom rule (side borders would mitre
+    // into it and leave gaps), so padding makes up the missing border.
+    .tab {
+        padding: calc(0.15em + var(--robco-line))
+            calc(1.25ch + var(--robco-line)) 0.1em;
+        border: 0;
+        border-bottom: var(--robco-line) solid var(--robco-fg);
+        font-size: 1.25em;
+    }
+
+    .active {
+        padding: 0.15em 1.25ch calc(0.1em + var(--robco-line));
+        border: var(--robco-line) solid var(--robco-fg);
+        border-bottom: 0;
+    }
+}
+
+// Sub-tabs fade out the further they are from the selection.
+.secondary {
+    gap: 2.5ch;
+    margin-bottom: 1em;
+    padding-inline: 1ch;
+
+    .tab {
+        opacity: 0.45;
+    }
+
+    .active {
+        opacity: 1;
+    }
+}
+
+.panel:focus-visible {
+    @include mixins.focus-outline;
+}

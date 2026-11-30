@@ -1,0 +1,24 @@
+@use '../../../styles/mixins';
+
+.root {
+    font: inherit;
+    white-space: pre-wrap;
+}
+
+.paragraph {
+    margin: 0 0 1em;
+}
+
+.dim {
+    @include mixins.dim;
+}
+
+.inverted {
+    @include mixins.inverted;
+
+    padding: 0 0.5ch;
+}
+
+.uppercase {
+    text-transform: uppercase;
+}

@@ -1,0 +1,30 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0 0 1em;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 2ch;
+    padding: 0.15em 1ch;
+}
+
+.shaded .row {
+    background: var(--robco-fg-faint);
+}
+
+.plain {
+    gap: 0.1em;
+}
+
+.label,
+.value {
+    margin: 0;
+}
+
+.value {
+    text-align: end;
+}

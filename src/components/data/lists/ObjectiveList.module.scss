@@ -1,0 +1,27 @@
+@use '../../../styles/mixins';
+
+.root {
+    @include mixins.reset-list;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    margin-bottom: 1em;
+}
+
+.item {
+    display: flex;
+    gap: 1ch;
+}
+
+.box {
+    flex: none;
+}
+
+.done {
+    @include mixins.dim;
+}
+
+.optional {
+    @include mixins.dim;
+}

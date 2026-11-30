@@ -1,0 +1,24 @@
+.root {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.grid,
+.trace {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.grid {
+    stroke: var(--robco-fg-dim);
+    stroke-width: 1.5px;
+}
+
+.trace {
+    stroke: var(--robco-text);
+    stroke-width: 2px;
+    filter: drop-shadow(0 0 3px var(--robco-glow-color));
+}

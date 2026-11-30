@@ -1,0 +1,11 @@
+@use '../../../styles/mixins';
+
+.root {
+    display: inline-flex;
+    gap: 0.15ch;
+    letter-spacing: 0;
+}
+
+.empty {
+    @include mixins.dim;
+}

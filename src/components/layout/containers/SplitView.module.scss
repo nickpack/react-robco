@@ -1,0 +1,21 @@
+// The root is the size container, so the split responds to the space the
+// view is given rather than the viewport.
+.root {
+    container-type: inline-size;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1em 3ch;
+    align-items: start;
+
+    @container (max-width: 36rem) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.list,
+.detail {
+    min-width: 0;
+}

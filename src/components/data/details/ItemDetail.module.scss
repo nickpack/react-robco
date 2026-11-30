@@ -1,0 +1,18 @@
+.root {
+    display: flex;
+    flex-direction: column;
+}
+
+.image {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1em;
+}
+
+.title {
+    margin-bottom: 0.5em;
+}
+
+.description {
+    white-space: pre-wrap;
+}

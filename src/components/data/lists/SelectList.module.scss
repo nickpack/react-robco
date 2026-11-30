@@ -1,0 +1,50 @@
+@use '../../../styles/mixins';
+
+.root {
+    @include mixins.reset-list;
+
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1em;
+    overflow-y: auto;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        @include mixins.focus-outline;
+    }
+}
+
+.option {
+    display: flex;
+    gap: 1ch;
+    align-items: baseline;
+    padding: 0.1em 1ch 0.1em 0;
+    cursor: pointer;
+    text-transform: uppercase;
+}
+
+.selected {
+    @include mixins.inverted;
+}
+
+.disabled {
+    @include mixins.dim;
+    cursor: not-allowed;
+}
+
+.marker {
+    flex: none;
+    width: 2ch;
+    text-align: center;
+}
+
+.label {
+    flex: 1;
+}
+
+.meta {
+    flex: none;
+}

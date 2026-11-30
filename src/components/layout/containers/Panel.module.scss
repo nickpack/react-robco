@@ -1,0 +1,47 @@
+// The border is drawn in pieces so the title can sit in a gap on the top
+// edge without needing a solid background behind it.
+.root {
+    --robco-panel-border: var(--robco-line) solid var(--robco-fg);
+
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1em;
+}
+
+.header {
+    display: flex;
+    align-items: stretch;
+    text-transform: uppercase;
+
+    &::before,
+    &::after {
+        content: '';
+        align-self: flex-end;
+        height: 50%;
+        border-top: var(--robco-panel-border);
+    }
+
+    &::before {
+        width: 1.5ch;
+        border-left: var(--robco-panel-border);
+    }
+
+    &::after {
+        flex: 1;
+        border-right: var(--robco-panel-border);
+    }
+}
+
+.title {
+    padding: 0 1ch;
+}
+
+.body {
+    padding: 0.75em 2ch 1em;
+    border: var(--robco-panel-border);
+    border-top: 0;
+}
+
+.untitled .body {
+    border-top: var(--robco-panel-border);
+}
