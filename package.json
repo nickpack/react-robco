@@ -1,5 +1,5 @@
 {
-    "name": "@nickpack/react-robco",
+    "name": "react-robco",
     "version": "0.1.0",
     "description": "React components in the style of RobCo UOS terminals and Pip-Boy devices from the Fallout series",
     "author": "Nick Pack <nick@pack.me.uk>",
@@ -33,9 +33,6 @@
             "import": "./dist/react-robco.js"
         },
         "./styles.css": "./dist/styles.css"
-    },
-    "publishConfig": {
-        "access": "public"
     },
     "scripts": {
         "dev": "vite",

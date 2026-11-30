@@ -11,7 +11,7 @@ As a bit of fun I am recreating a bunch of the user interface components from th
 Use npm to install the library.
 
 ```bash
-npm install @nickpack/react-robco
+npm install react-robco
 ```
 
 Requires React 19.
@@ -24,9 +24,9 @@ Import the stylesheet once (in Next.js, in your root `layout.tsx`), then wrap
 your UI in a `Screen`:
 
 ```tsx
-import '@nickpack/react-robco/styles.css';
+import 'react-robco/styles.css';
 
-import { Menu, MenuItem, Screen, TerminalHeader } from '@nickpack/react-robco';
+import { Menu, MenuItem, Screen, TerminalHeader } from 'react-robco';
 
 export const Home = () => (
     <Screen phosphor="green" fullscreen bezel powerOn>
