@@ -45,6 +45,8 @@ export interface PipBoyProps
     onPowerChange?: (power: boolean) => void;
 }
 
+const NO_BUTTONS: readonly PipBoyButton[] = [];
+
 /**
  * A wrist-mounted Pip-Boy: a screen with lit selector buttons beneath it,
  * and a radiation gauge, nameplate and power knob beside it. Children are
@@ -57,9 +59,9 @@ export const PipBoy: React.FC<PipBoyProps> = ({
     powerOn,
     contentClassName,
     fullscreen = false,
-    buttons = [],
+    buttons = NO_BUTTONS,
     value: valueProp,
-    defaultValue = '',
+    defaultValue,
     onValueChange,
     gauge = 0,
     gaugeLabel = 'Radiation',
@@ -73,7 +75,7 @@ export const PipBoy: React.FC<PipBoyProps> = ({
 }) => {
     const [value, setValue] = useControllableState({
         value: valueProp,
-        defaultValue,
+        defaultValue: defaultValue ?? buttons[0]?.value ?? '',
         onChange: onValueChange,
     });
     const [power, setPower] = useControllableState({
@@ -82,6 +84,43 @@ export const PipBoy: React.FC<PipBoyProps> = ({
         onChange: onPowerChange,
     });
     const reading = Math.min(1, Math.max(0, gauge));
+
+    const handleButtonKeyDown = (
+        event: React.KeyboardEvent<HTMLDivElement>,
+    ) => {
+        const radios = Array.from(
+            event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                '[role="radio"]',
+            ),
+        );
+        const index = radios.findIndex(
+            (radio) => radio === document.activeElement,
+        );
+        const last = radios.length - 1;
+        let next: number;
+
+        switch (event.key) {
+            case 'ArrowRight':
+                next = index >= last ? 0 : index + 1;
+                break;
+            case 'ArrowLeft':
+                next = index <= 0 ? last : index - 1;
+                break;
+            case 'Home':
+                next = 0;
+                break;
+            case 'End':
+                next = last;
+                break;
+            default:
+                return;
+        }
+
+        event.preventDefault();
+        const target = radios[next] as HTMLButtonElement;
+        target.focus();
+        setValue(target.dataset.value as string);
+    };
 
     return (
         <div
@@ -129,7 +168,7 @@ export const PipBoy: React.FC<PipBoyProps> = ({
                     aria-label="Power"
                     aria-pressed={power}
                     onClick={() => {
-                        setPower(!power);
+                        setPower((current) => !current);
                     }}
                 />
                 <div className={styles.bezel}>
@@ -146,26 +185,33 @@ export const PipBoy: React.FC<PipBoyProps> = ({
                 </div>
                 {buttons.length > 0 && (
                     <div
-                        role="group"
+                        role="radiogroup"
                         aria-label="Sections"
                         className={styles.buttons}
+                        onKeyDown={handleButtonKeyDown}
                     >
-                        {buttons.map((button) => (
-                            <button
-                                key={button.value}
-                                type="button"
-                                className={styles.button}
-                                aria-pressed={button.value === value}
-                                onClick={() => {
-                                    setValue(button.value);
-                                }}
-                            >
-                                <span className={styles.buttonLabel}>
-                                    {button.label}
-                                </span>
-                                <span aria-hidden className={styles.lamp} />
-                            </button>
-                        ))}
+                        {buttons.map((button) => {
+                            const selected = button.value === value;
+                            return (
+                                <button
+                                    key={button.value}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={selected}
+                                    data-value={button.value}
+                                    tabIndex={selected ? 0 : -1}
+                                    className={styles.button}
+                                    onClick={() => {
+                                        setValue(button.value);
+                                    }}
+                                >
+                                    <span className={styles.buttonLabel}>
+                                        {button.label}
+                                    </span>
+                                    <span aria-hidden className={styles.lamp} />
+                                </button>
+                            );
+                        })}
                     </div>
                 )}
             </div>

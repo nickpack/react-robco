@@ -41,6 +41,22 @@ describe('Prompt', () => {
         expect(container.querySelector('.cursor')?.textContent).toBe('b');
     });
 
+    it('keeps the mirror scrolled in step with the input', () => {
+        const onScroll = vi.fn();
+        const { container } = render(
+            <Prompt
+                label="Command"
+                defaultValue="a long command line"
+                onScroll={onScroll}
+            />,
+        );
+        const input = screen.getByRole('textbox') as HTMLInputElement;
+        input.scrollLeft = 24;
+        fireEvent.scroll(input);
+        expect(onScroll).toHaveBeenCalled();
+        expect(mirror(container).scrollLeft).toBe(24);
+    });
+
     it('works as a controlled input', async () => {
         const user = userEvent.setup();
         const Controlled = () => {

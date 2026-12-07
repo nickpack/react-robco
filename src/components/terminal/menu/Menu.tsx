@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 
 import { Slot } from '../../../utils/Slot';
 import { cx } from '../../../utils/cx';
@@ -41,6 +41,7 @@ export const Menu: React.FC<MenuProps> = ({
     ...rest
 }) => {
     const listRef = useRef<HTMLUListElement>(null);
+    const mergedRef = useMemo(() => mergeRefs(listRef, ref), [ref]);
 
     useEffect(() => {
         // The ref is always attached by the time effects run; the check only
@@ -101,7 +102,7 @@ export const Menu: React.FC<MenuProps> = ({
     return (
         <ul
             {...rest}
-            ref={mergeRefs(listRef, ref)}
+            ref={mergedRef}
             className={cx(
                 styles.root,
                 bracketed && styles.bracketed,
@@ -149,6 +150,7 @@ export const MenuItem: React.FC<MenuItemProps> = ({
 }) => {
     const shared = {
         ...rest,
+        tabIndex: disabled ? -1 : rest.tabIndex,
         className: cx(styles.action, className),
         'data-robco-menu-item': '',
         'aria-disabled': disabled || undefined,

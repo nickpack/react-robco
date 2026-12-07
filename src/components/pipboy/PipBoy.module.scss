@@ -236,7 +236,7 @@
         filter: brightness(2.35) saturate(1.2);
     }
 
-    .device:not(.unpowered) .button[aria-pressed='true'] > & {
+    .device:not(.unpowered) .button[aria-checked='true'] > & {
         &::before,
         &::after {
             opacity: 1;

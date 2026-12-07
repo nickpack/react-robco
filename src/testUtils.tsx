@@ -6,7 +6,7 @@ import { vi } from 'vitest';
  * Makes `prefers-reduced-motion: reduce` match for the remainder of a test.
  */
 export const mockReducedMotion = (reduce = true) => {
-    vi.mocked(window.matchMedia).mockImplementation((query: string) => ({
+    window.matchMedia = vi.fn((query: string) => ({
         matches: reduce && query.includes('prefers-reduced-motion'),
         media: query,
         onchange: null,

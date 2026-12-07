@@ -86,7 +86,7 @@ export const PhosphorImage: React.FC<PhosphorImageProps> = ({
             <img
                 {...rest}
                 className={cx(styles.image, styles[mode], className)}
-                style={{ filter: `url("#${filterId}")`, ...style }}
+                style={{ ...style, filter: `url("#${filterId}")` }}
             />
         </span>
     );

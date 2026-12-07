@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -75,6 +75,25 @@ describe('Console', () => {
         );
     });
 
+    it('does not treat inherited object properties as commands', async () => {
+        const { run } = setup();
+        await run('constructor');
+        expect(screen.getByRole('log')).toHaveTextContent(
+            "ERROR: UNKNOWN COMMAND 'CONSTRUCTOR'",
+        );
+    });
+
+    it('caps the log at maxEntries', async () => {
+        const { run } = setup({ maxEntries: 2 });
+        await run('echo one');
+        await run('echo two');
+        await run('echo three');
+        const log = screen.getByRole('log');
+        expect(log.children).toHaveLength(2);
+        expect(log).not.toHaveTextContent('one');
+        expect(log).toHaveTextContent('three');
+    });
+
     it('supports a custom not found renderer and no built-ins', async () => {
         const { run } = setup({
             builtIns: false,
@@ -82,6 +101,95 @@ describe('Console', () => {
         });
         await run('help');
         expect(screen.getByRole('log')).toHaveTextContent('NO help');
+    });
+
+    it('follows typed output as the log grows', () => {
+        const callbacks: ResizeObserverCallback[] = [];
+        const observe = vi.fn();
+        const disconnect = vi.fn();
+        class MockResizeObserver {
+            constructor(callback: ResizeObserverCallback) {
+                callbacks.push(callback);
+            }
+            observe = observe;
+            disconnect = disconnect;
+            unobserve = vi.fn();
+        }
+        vi.stubGlobal('ResizeObserver', MockResizeObserver);
+
+        try {
+            const { unmount } = render(
+                <Console commands={{}} animateOutput={false} />,
+            );
+            expect(observe).toHaveBeenCalledWith(screen.getByRole('log'));
+
+            const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
+            scrollIntoView.mockClear();
+            act(() => {
+                callbacks[0]?.([], {} as ResizeObserver);
+            });
+            expect(scrollIntoView).toHaveBeenCalled();
+
+            unmount();
+            expect(disconnect).toHaveBeenCalled();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('keeps the prompt above the scroll container padding', () => {
+        const callbacks: ResizeObserverCallback[] = [];
+        class MockResizeObserver {
+            constructor(callback: ResizeObserverCallback) {
+                callbacks.push(callback);
+            }
+            observe() {
+                return undefined;
+            }
+            disconnect() {
+                return undefined;
+            }
+            unobserve() {
+                return undefined;
+            }
+        }
+        vi.stubGlobal('ResizeObserver', MockResizeObserver);
+
+        try {
+            render(
+                <div
+                    data-testid="scroll"
+                    style={{ overflowY: 'auto', paddingBottom: '10px' }}
+                >
+                    <Console commands={{}} animateOutput={false} />
+                </div>,
+            );
+            const box = screen.getByTestId('scroll');
+            const input = screen.getByRole('textbox');
+            box.scrollTop = 0;
+            vi.spyOn(box, 'getBoundingClientRect').mockReturnValue({
+                bottom: 500,
+            } as DOMRect);
+            vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({
+                bottom: 540,
+            } as DOMRect);
+
+            act(() => {
+                callbacks[0]?.([], {} as ResizeObserver);
+            });
+            expect(box.scrollTop).toBe(50);
+
+            // Nothing to do when the prompt already sits inside the padding.
+            vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({
+                bottom: 480,
+            } as DOMRect);
+            act(() => {
+                callbacks[0]?.([], {} as ResizeObserver);
+            });
+            expect(box.scrollTop).toBe(50);
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 
     it('reports errors thrown by commands', async () => {

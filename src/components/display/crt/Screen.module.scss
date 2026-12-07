@@ -171,6 +171,11 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     }
 }
 
+// Nothing on the tube needs to keep animating while it is switched off.
+.off * {
+    animation-play-state: paused;
+}
+
 .content {
     position: relative;
     z-index: 0;
@@ -222,9 +227,14 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 }
 
 .noise {
+    // Oversized so translating it never exposes an edge, and animated on the
+    // compositor instead of by repainting the background.
+    inset: -20%;
     background-image: $noise;
+    background-size: 160px 160px;
     opacity: 0.05;
     mix-blend-mode: screen;
+    will-change: transform;
 
     @include mixins.motion {
         animation: noise 0.5s steps(4) infinite;
@@ -236,6 +246,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     inset: auto 0;
     top: 0;
     height: 12%;
+    will-change: transform;
     background: linear-gradient(
         to bottom,
         transparent,
@@ -254,6 +265,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 .flicker {
     display: none;
     background: color-mix(in srgb, var(--robco-fg) 3%, transparent);
+    will-change: opacity;
 
     @include mixins.motion {
         display: block;
@@ -380,16 +392,16 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 
 @keyframes noise {
     0% {
-        background-position: 0 0;
+        transform: translate(0, 0);
     }
     25% {
-        background-position: -40px 60px;
+        transform: translate(-40px, 60px);
     }
     50% {
-        background-position: 70px -30px;
+        transform: translate(70px, -30px);
     }
     75% {
-        background-position: -90px -80px;
+        transform: translate(-90px, -80px);
     }
 }
 

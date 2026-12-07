@@ -19,8 +19,18 @@ const mergeProps = (slotProps: AnyProps, childProps: AnyProps): AnyProps => {
 
         if (isHandler(key, slotValue) && isHandler(key, childValue)) {
             merged[key] = (...args: unknown[]) => {
-                childValue(...args);
                 slotValue(...args);
+
+                // Let a slot handler (such as a disabled guard) cancel the
+                // child's handler, matching how React composes events.
+                const event = args[0] as
+                    | { defaultPrevented?: boolean }
+                    | undefined;
+                if (event?.defaultPrevented) {
+                    return;
+                }
+
+                childValue(...args);
             };
         }
     }

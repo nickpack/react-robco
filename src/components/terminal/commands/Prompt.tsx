@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { useControllableState } from '../../../hooks/useControllableState';
 import { cx } from '../../../utils/cx';
@@ -43,6 +43,7 @@ export const Prompt: React.FC<PromptProps> = ({
     className,
     disabled,
     onSelect,
+    onScroll,
     ref,
     ...rest
 }) => {
@@ -52,7 +53,14 @@ export const Prompt: React.FC<PromptProps> = ({
         onChange: onValueChange,
     });
     const [caret, setCaret] = useState<number | null>(null);
+    const mirrorRef = useRef<HTMLSpanElement>(null);
     const position = Math.min(caret ?? value.length, value.length);
+
+    // The mirror shows the text while the real input stays transparent, so
+    // keep their horizontal scroll positions in step.
+    const syncScroll = (input: HTMLInputElement) => {
+        (mirrorRef.current as HTMLSpanElement).scrollLeft = input.scrollLeft;
+    };
 
     const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -63,6 +71,7 @@ export const Prompt: React.FC<PromptProps> = ({
         if (clearOnSubmit) {
             setValue('');
             setCaret(0);
+            (mirrorRef.current as HTMLSpanElement).scrollLeft = 0;
         }
     };
 
@@ -96,13 +105,19 @@ export const Prompt: React.FC<PromptProps> = ({
                     onChange={(event) => {
                         setValue(event.target.value);
                         setCaret(event.target.selectionStart);
+                        syncScroll(event.currentTarget);
                     }}
                     onSelect={(event) => {
                         onSelect?.(event);
                         setCaret(event.currentTarget.selectionStart);
+                        syncScroll(event.currentTarget);
+                    }}
+                    onScroll={(event) => {
+                        onScroll?.(event);
+                        syncScroll(event.currentTarget);
                     }}
                 />
-                <span aria-hidden className={styles.mirror}>
+                <span ref={mirrorRef} aria-hidden className={styles.mirror}>
                     {value.slice(0, position)}
                     {!disabled && (
                         <span className={styles.cursor}>

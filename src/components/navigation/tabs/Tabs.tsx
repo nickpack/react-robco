@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useId } from 'react';
+import React, { createContext, useContext, useId, useMemo } from 'react';
 
 import { useControllableState } from '../../../hooks/useControllableState';
 import { cx } from '../../../utils/cx';
@@ -21,7 +21,7 @@ const useTabsContext = (component: string) => {
 };
 
 const idFor = (baseId: string, part: 'tab' | 'panel', value: string) =>
-    `${baseId}-${part}-${value.replace(/\s+/g, '-')}`;
+    `${baseId}-${part}-${encodeURIComponent(value)}`;
 
 export interface TabsProps
     extends Omit<React.ComponentPropsWithRef<'div'>, 'defaultValue'> {
@@ -51,9 +51,13 @@ export const Tabs: React.FC<TabsProps> = ({
         defaultValue,
         onChange: onValueChange,
     });
+    const context = useMemo(
+        () => ({ value, setValue, baseId }),
+        [value, setValue, baseId],
+    );
 
     return (
-        <TabsContext.Provider value={{ value, setValue, baseId }}>
+        <TabsContext.Provider value={context}>
             <div {...rest} className={cx(styles.root, className)} />
         </TabsContext.Provider>
     );
@@ -70,6 +74,7 @@ export interface TabListProps extends React.ComponentPropsWithRef<'div'> {
 const focusSibling = (
     event: React.KeyboardEvent<HTMLElement>,
     selector: string,
+    onSelect: (value: string) => void,
 ) => {
     const tabs = Array.from(
         event.currentTarget.querySelectorAll<HTMLElement>(selector),
@@ -96,8 +101,11 @@ const focusSibling = (
     }
 
     event.preventDefault();
-    tabs[next]?.focus();
-    tabs[next]?.click();
+    const tab = tabs[next];
+    tab?.focus();
+    if (tab) {
+        onSelect(tab.dataset.robcoTabValue ?? '');
+    }
 };
 
 /**
@@ -108,19 +116,27 @@ export const TabList: React.FC<TabListProps> = ({
     className,
     onKeyDown,
     ...rest
-}) => (
-    <div
-        role="tablist"
-        {...rest}
-        className={cx(styles.list, styles[variant], className)}
-        onKeyDown={(event) => {
-            onKeyDown?.(event);
-            if (!event.defaultPrevented) {
-                focusSibling(event, '[role="tab"]:not(:disabled)');
-            }
-        }}
-    />
-);
+}) => {
+    const { setValue } = useTabsContext('TabList');
+
+    return (
+        <div
+            role="tablist"
+            {...rest}
+            className={cx(styles.list, styles[variant], className)}
+            onKeyDown={(event) => {
+                onKeyDown?.(event);
+                if (!event.defaultPrevented) {
+                    focusSibling(
+                        event,
+                        '[role="tab"]:not(:disabled)',
+                        setValue,
+                    );
+                }
+            }}
+        />
+    );
+};
 
 export interface TabProps
     extends Omit<React.ComponentPropsWithRef<'button'>, 'value'> {
@@ -142,6 +158,7 @@ export const Tab: React.FC<TabProps> = ({
             type="button"
             role="tab"
             {...rest}
+            data-robco-tab-value={value}
             id={idFor(context.baseId, 'tab', value)}
             aria-selected={selected}
             aria-controls={idFor(context.baseId, 'panel', value)}

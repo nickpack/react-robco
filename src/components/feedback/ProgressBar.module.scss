@@ -1,0 +1,23 @@
+@use '../../styles/readout';
+
+.root {
+    @include readout.root;
+}
+
+.value {
+    @include readout.text;
+}
+
+.track {
+    @include readout.track;
+}
+
+.fill {
+    @include readout.fill;
+}
+
+.indeterminate .fill {
+    @include readout.indeterminate-fill;
+}
+
+@include readout.sweep-keyframes;

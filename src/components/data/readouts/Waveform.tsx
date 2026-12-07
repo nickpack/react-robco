@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion';
 import { cx } from '../../../utils/cx';
@@ -79,26 +79,41 @@ export const Waveform: React.FC<WaveformProps> = ({
     ...rest
 }) => {
     const reducedMotion = usePrefersReducedMotion();
-    const [time, setTime] = useState(0);
     const animating = active && !reducedMotion;
+    const traceRef = useRef<SVGPathElement>(null);
+
+    const getSamplesRef = useRef(getSamples);
+    useEffect(() => {
+        getSamplesRef.current = getSamples;
+    });
+
+    // Render the first frame declaratively (so it works during SSR); the rest
+    // are written straight to the DOM so animation never re-renders React.
+    const [initialPath] = useState(() =>
+        toPath(active ? (getSamples ?? (() => syntheticSamples(0)))() : []),
+    );
 
     useEffect(() => {
+        const draw = (time: number) => {
+            const samples = active
+                ? (getSamplesRef.current ?? (() => syntheticSamples(time)))()
+                : [];
+            traceRef.current?.setAttribute('d', toPath(samples));
+        };
+
         if (!animating) {
+            draw(0);
             return;
         }
+
         let frame = requestAnimationFrame(function tick(now) {
-            setTime(now);
+            draw(now);
             frame = requestAnimationFrame(tick);
         });
         return () => {
             cancelAnimationFrame(frame);
         };
-    }, [animating]);
-
-    let samples: ArrayLike<number> = [];
-    if (active) {
-        samples = getSamples ? getSamples() : syntheticSamples(time);
-    }
+    }, [active, animating]);
 
     return (
         <svg
@@ -116,8 +131,9 @@ export const Waveform: React.FC<WaveformProps> = ({
                 />
             )}
             <path
+                ref={traceRef}
                 className={styles.trace}
-                d={toPath(samples)}
+                d={initialPath}
                 vectorEffect="non-scaling-stroke"
             />
         </svg>

@@ -34,7 +34,9 @@ export const useTypewriter = (
     const done = count >= text.length;
 
     const onCompleteRef = useRef(onComplete);
-    onCompleteRef.current = onComplete;
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    });
 
     useEffect(() => {
         if (done) {

@@ -76,6 +76,22 @@ describe('SelectList', () => {
         expect(onActivate).toHaveBeenCalledWith('cap');
     });
 
+    it('does not re-highlight the selected item on hover', () => {
+        const onValueChange = vi.fn();
+        render(
+            <SelectList
+                label="Items"
+                items={ITEMS}
+                defaultValue="cap"
+                onValueChange={onValueChange}
+            />,
+        );
+        fireEvent.mouseEnter(
+            screen.getByRole('option', { name: /Bottle Cap/ }),
+        );
+        expect(onValueChange).not.toHaveBeenCalled();
+    });
+
     it('handles an empty list', () => {
         render(<SelectList label="Empty" items={[]} />);
         const list = screen.getByRole('listbox');

@@ -25,13 +25,7 @@ export const StatTable: React.FC<StatTableProps> = ({
 }) => (
     <dl {...rest} className={cx(styles.root, styles[variant], className)}>
         {rows.map((row, index) => (
-            <div
-                key={
-                    row.id ??
-                    (typeof row.label === 'string' ? row.label : index)
-                }
-                className={styles.row}
-            >
+            <div key={row.id ?? index} className={styles.row}>
                 <dt className={styles.label}>{row.label}</dt>
                 <dd className={styles.value}>{row.value}</dd>
             </div>

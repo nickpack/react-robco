@@ -41,8 +41,8 @@
 .mirror {
     display: block;
     min-height: calc(var(--robco-line-height) * 1em);
-    white-space: pre-wrap;
-    word-break: break-all;
+    white-space: pre;
+    overflow: hidden;
     pointer-events: none;
 }
 

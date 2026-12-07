@@ -1,10 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface ControllableStateOptions<T> {
     value?: T;
     defaultValue: T;
     onChange?: (value: T) => void;
 }
+
+type StateUpdater<T> = T | ((previous: T) => T);
 
 /**
  * State that can be either controlled (via `value`) or uncontrolled (via
@@ -20,14 +22,24 @@ export const useControllableState = <T>({
     const current = isControlled ? value : internal;
 
     const onChangeRef = useRef(onChange);
-    onChangeRef.current = onChange;
+    const currentRef = useRef(current);
+    useEffect(() => {
+        onChangeRef.current = onChange;
+        currentRef.current = current;
+    });
 
     const setValue = useCallback(
-        (next: T) => {
+        (next: StateUpdater<T>) => {
+            const resolved =
+                typeof next === 'function'
+                    ? (next as (previous: T) => T)(currentRef.current)
+                    : next;
+
             if (!isControlled) {
-                setInternal(next);
+                currentRef.current = resolved;
+                setInternal(resolved);
             }
-            onChangeRef.current?.(next);
+            onChangeRef.current?.(resolved);
         },
         [isControlled],
     );

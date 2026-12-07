@@ -58,7 +58,9 @@ export const TypedLines: React.FC<TypedLinesProps> = ({
     const done = index >= lines.length;
 
     const onCompleteRef = useRef(onComplete);
-    onCompleteRef.current = onComplete;
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    });
 
     useEffect(() => {
         if (done) {

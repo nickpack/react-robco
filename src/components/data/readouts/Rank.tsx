@@ -15,6 +15,8 @@ export interface RankProps
     symbols?: readonly [filled: string, empty: string];
 }
 
+const STAR_SYMBOLS: readonly [filled: string, empty: string] = ['★', '☆'];
+
 /**
  * A rating or skill level shown as filled and empty stars, like a perk rank.
  */
@@ -22,7 +24,7 @@ export const Rank: React.FC<RankProps> = ({
     value,
     max = 5,
     label,
-    symbols = ['★', '☆'],
+    symbols = STAR_SYMBOLS,
     className,
     ...rest
 }) => {

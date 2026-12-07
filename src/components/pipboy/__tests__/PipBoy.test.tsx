@@ -29,7 +29,7 @@ describe('PipBoy', () => {
             'nameplate',
             'engraved',
         );
-        expect(screen.queryByRole('group')).toBeNull();
+        expect(screen.queryByRole('radiogroup')).toBeNull();
     });
 
     it('shows artwork on the nameplate without a plate', () => {
@@ -59,17 +59,62 @@ describe('PipBoy', () => {
                 onValueChange={onValueChange}
             />,
         );
-        const group = screen.getByRole('group', { name: 'Sections' });
+        const group = screen.getByRole('radiogroup', { name: 'Sections' });
         expect(group).toBeInTheDocument();
-        const stats = screen.getByRole('button', { name: 'Stats' });
-        const items = screen.getByRole('button', { name: 'Items' });
-        expect(stats).toHaveAttribute('aria-pressed', 'true');
-        expect(items).toHaveAttribute('aria-pressed', 'false');
+        const stats = screen.getByRole('radio', { name: 'Stats' });
+        const items = screen.getByRole('radio', { name: 'Items' });
+        expect(stats).toHaveAttribute('aria-checked', 'true');
+        expect(stats).toHaveAttribute('tabindex', '0');
+        expect(items).toHaveAttribute('aria-checked', 'false');
+        expect(items).toHaveAttribute('tabindex', '-1');
 
         await user.click(items);
         expect(onValueChange).toHaveBeenCalledWith('items');
-        expect(items).toHaveAttribute('aria-pressed', 'true');
-        expect(stats).toHaveAttribute('aria-pressed', 'false');
+        expect(items).toHaveAttribute('aria-checked', 'true');
+        expect(stats).toHaveAttribute('aria-checked', 'false');
+    });
+
+    it('moves between sections with the keyboard', async () => {
+        const user = userEvent.setup();
+        render(<PipBoy buttons={BUTTONS} defaultValue="stats" />);
+        const [stats, items, data] = screen.getAllByRole('radio');
+
+        stats?.focus();
+        await user.keyboard('{ArrowRight}');
+        expect(items).toHaveFocus();
+        expect(items).toHaveAttribute('aria-checked', 'true');
+
+        await user.keyboard('{ArrowLeft}');
+        expect(stats).toHaveFocus();
+
+        await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+        expect(stats).toHaveFocus();
+
+        await user.keyboard('{ArrowLeft}');
+        expect(data).toHaveFocus();
+
+        await user.keyboard('{Home}');
+        expect(stats).toHaveFocus();
+
+        await user.keyboard('{End}');
+        expect(data).toHaveFocus();
+
+        await user.keyboard('{a}');
+        expect(data).toHaveFocus();
+    });
+
+    it('defaults to the first section and supports a controlled value', () => {
+        const { rerender } = render(<PipBoy buttons={BUTTONS} />);
+        expect(screen.getByRole('radio', { name: 'Stats' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        );
+
+        rerender(<PipBoy buttons={BUTTONS} value="data" />);
+        expect(screen.getByRole('radio', { name: 'Data' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        );
     });
 
     it('shows the gauge reading, clamped', () => {

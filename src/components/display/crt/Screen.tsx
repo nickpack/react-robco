@@ -175,7 +175,7 @@ export const Screen: React.FC<ScreenProps> = ({
                             aria-label="Power"
                             aria-pressed={power}
                             onClick={() => {
-                                setPower(!power);
+                                setPower((current) => !current);
                             }}
                         />
                     </div>

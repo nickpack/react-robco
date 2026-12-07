@@ -1,60 +1,28 @@
-@use '../../../styles/mixins';
+@use '../../../styles/readout';
 
 .root {
-    display: flex;
-    align-items: center;
-    gap: 1ch;
-    min-width: 8ch;
+    @include readout.root;
 }
 
 .label,
 .value {
-    flex: none;
-    text-transform: uppercase;
+    @include readout.text;
 }
 
 .track {
-    position: relative;
-    flex: 1;
-    min-width: 4ch;
-    height: 0.75em;
-    border: 1px solid var(--robco-fg);
-    overflow: hidden;
+    @include readout.track;
 }
 
 .fill {
-    position: absolute;
-    inset: 1px auto 1px 1px;
-    width: calc((100% - 2px) * var(--robco-meter-ratio, 0));
-    background: var(--robco-fg);
-    box-shadow: 0 0 6px var(--robco-glow-color);
+    @include readout.fill;
 }
 
-// Mask the fill into discrete blocks with a 2px gap between each.
 .segmented .fill {
-    mask-image: repeating-linear-gradient(
-        to right,
-        #000 0,
-        #000 calc(100% / var(--robco-meter-segments) - 2px),
-        transparent calc(100% / var(--robco-meter-segments) - 2px),
-        transparent calc(100% / var(--robco-meter-segments))
-    );
-    mask-size: calc(100% / var(--robco-meter-ratio, 1)) 100%;
+    @include readout.segmented-fill;
 }
 
 .indeterminate .fill {
-    width: 30%;
-
-    @include mixins.motion {
-        animation: sweep 1.4s steps(12) infinite;
-    }
+    @include readout.indeterminate-fill;
 }
 
-@keyframes sweep {
-    from {
-        left: -30%;
-    }
-    to {
-        left: 100%;
-    }
-}
+@include readout.sweep-keyframes;

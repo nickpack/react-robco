@@ -21,13 +21,7 @@ export const StatGrid: React.FC<StatGridProps> = ({
 }) => (
     <dl {...rest} className={cx(styles.root, className)}>
         {items.map((item, index) => (
-            <div
-                key={
-                    item.id ??
-                    (typeof item.label === 'string' ? item.label : index)
-                }
-                className={styles.tile}
-            >
+            <div key={item.id ?? index} className={styles.tile}>
                 <dt className={styles.label}>{item.label}</dt>
                 <dd className={styles.value}>{item.value}</dd>
             </div>

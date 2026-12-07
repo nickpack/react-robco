@@ -1,8 +1,7 @@
 import React from 'react';
 
 import { cx } from '../../utils/cx';
-// Shares the meter's look, so the two bars match.
-import styles from '../data/readouts/Meter.module.scss';
+import styles from './ProgressBar.module.scss';
 
 export interface ProgressBarProps
     extends Omit<React.ComponentPropsWithRef<'div'>, 'children'> {

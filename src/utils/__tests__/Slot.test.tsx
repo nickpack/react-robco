@@ -40,4 +40,20 @@ describe('Slot', () => {
         const { container } = render(<Slot>text</Slot>);
         expect(container).toBeEmptyDOMElement();
     });
+
+    it('lets a slot handler cancel the child handler', () => {
+        const childClick = vi.fn();
+        render(
+            <Slot
+                onClick={(event) => {
+                    event.preventDefault();
+                }}
+            >
+                <button onClick={childClick}>Child</button>
+            </Slot>,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Child' }));
+        expect(childClick).not.toHaveBeenCalled();
+    });
 });

@@ -22,10 +22,7 @@ export const ObjectiveList: React.FC<ObjectiveListProps> = ({
     <ul {...rest} className={cx(styles.root, className)}>
         {items.map((item, index) => (
             <li
-                key={
-                    item.id ??
-                    (typeof item.label === 'string' ? item.label : index)
-                }
+                key={item.id ?? index}
                 className={cx(styles.item, item.done && styles.done)}
             >
                 <span aria-hidden className={styles.box}>

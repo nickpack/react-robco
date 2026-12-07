@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -152,5 +152,69 @@ describe('Tabs', () => {
             'aria-selected',
             'false',
         );
+    });
+
+    it('does not fire consumer click handlers when arrowing', async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+        render(
+            <Tabs defaultValue="stat">
+                <TabList aria-label="Sections">
+                    <Tab value="stat" onClick={onClick}>
+                        Stat
+                    </Tab>
+                    <Tab value="inv" onClick={onClick}>
+                        Inv
+                    </Tab>
+                </TabList>
+            </Tabs>,
+        );
+
+        await user.click(screen.getByRole('tab', { name: 'Stat' }));
+        onClick.mockClear();
+        await user.keyboard('{ArrowRight}');
+
+        expect(onClick).not.toHaveBeenCalled();
+        expect(screen.getByRole('tab', { name: 'Inv' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+    });
+
+    it('handles an empty or custom tab list', () => {
+        const { rerender } = render(
+            <Tabs defaultValue="stat">
+                <TabList aria-label="Empty" />
+            </Tabs>,
+        );
+        fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowRight' });
+        expect(screen.getByRole('tablist')).toBeInTheDocument();
+
+        rerender(
+            <Tabs defaultValue="stat">
+                <TabList aria-label="Custom">
+                    <button type="button" role="tab">
+                        Custom
+                    </button>
+                </TabList>
+            </Tabs>,
+        );
+        screen.getByRole('tab').focus();
+        fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowRight' });
+        expect(screen.getByRole('tab')).toHaveTextContent('Custom');
+    });
+
+    it('gives tabs with similar values distinct ids', () => {
+        render(
+            <Tabs defaultValue="a b">
+                <TabList aria-label="Sections">
+                    <Tab value="a b">Spaced</Tab>
+                    <Tab value="a-b">Dashed</Tab>
+                </TabList>
+                <TabPanel value="a b">Spaced panel</TabPanel>
+            </Tabs>,
+        );
+        const [spaced, dashed] = screen.getAllByRole('tab');
+        expect(spaced?.id).not.toBe(dashed?.id);
     });
 });

@@ -43,10 +43,10 @@ export const BootSequence: React.FC<BootSequenceProps> = ({
     className,
     ...rest
 }) => {
-    const rootRef = useRef<HTMLDivElement>(null);
+    const endRef = useRef<HTMLDivElement>(null);
 
     return (
-        <div ref={rootRef} className={cx(styles.root, className)}>
+        <div className={cx(styles.root, className)}>
             <TypedLines
                 {...rest}
                 lines={lines}
@@ -57,12 +57,11 @@ export const BootSequence: React.FC<BootSequenceProps> = ({
                 onLineComplete={(index) => {
                     onLineComplete?.(index);
                     if (autoScroll) {
-                        rootRef.current?.lastElementChild?.lastElementChild?.scrollIntoView(
-                            { block: 'nearest' },
-                        );
+                        endRef.current?.scrollIntoView({ block: 'nearest' });
                     }
                 }}
             />
+            <div ref={endRef} aria-hidden />
         </div>
     );
 };

@@ -17,13 +17,15 @@ export interface StatusDiagramProps
     slots?: Partial<Record<DiagramPosition, React.ReactNode>>;
 }
 
+const NO_SLOTS: Partial<Record<DiagramPosition, React.ReactNode>> = {};
+
 /**
  * A figure with readouts arranged around it, like the condition diagram on
  * the Pip-Boy STAT screen.
  */
 export const StatusDiagram: React.FC<StatusDiagramProps> = ({
     figure,
-    slots = {},
+    slots = NO_SLOTS,
     className,
     ...rest
 }) => (
